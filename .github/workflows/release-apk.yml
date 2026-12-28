@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -108,3 +108,20 @@ jobs:
             dist/minimalauncher.apk
             dist/minimalauncher.apk.sha256
           if-no-files-found: error
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: v3.0.0
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" \
+              dist/minimalauncher.apk dist/minimalauncher.apk.sha256 --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              dist/minimalauncher.apk dist/minimalauncher.apk.sha256 \
+              --target "$GITHUB_SHA" \
+              --title "Mini Launcher 3.0.0 (arm64)" \
+              --notes "Rust/Slint rewrite. Android arm64 release APK with SHA-256 checksum."
+          fi
