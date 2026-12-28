@@ -6,6 +6,7 @@ use std::thread;
 #[cfg(target_os = "android")]
 use jni::{
     errors::Result as JniResult,
+    jni_sig, jni_str,
     objects::{JObject, JString, JValue},
     refs::Global,
     JavaVM,
@@ -63,8 +64,8 @@ impl AndroidBridge {
                     let arg_string = env.new_string(arg)?;
                     let result = env.call_method(
                         activity.as_ref(),
-                        "callNative",
-                        "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+                        jni_str!("callNative"),
+                        jni_sig!("(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"),
                         &[JValue::from(&method_string), JValue::from(&arg_string)],
                     )?;
                     let object: JObject = result.l()?;
