@@ -99,8 +99,23 @@ jobs:
               cat "$RUNNER_TEMP/minimalauncher-build.log"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            gh api "repos/${GITHUB_REPOSITORY}/issues/${GITHUB_RUN_ID}/comments" \
-              -f body="$(cat "$RUNNER_TEMP/minimalauncher-build.log")" || true
+            python3 - "$RUNNER_TEMP/minimalauncher-build.log" "$RUNNER_TEMP" <<'PY'
+from pathlib import Path
+import sys
+
+log_path = Path(sys.argv[1])
+out_dir = Path(sys.argv[2])
+text = log_path.read_text(errors="replace") if log_path.exists() else "No build output was produced."
+chunks = [text[i:i + 50000] for i in range(0, len(text), 50000)] or ["No build output was produced."]
+for index, chunk in enumerate(chunks, 1):
+    (out_dir / f"minimalauncher-diagnostic-{index}.txt").write_text(
+        f"CI build diagnostics (part {index} of {len(chunks)})\n\n{chunk}"
+    )
+PY
+            for diagnostic in "$RUNNER_TEMP"/minimalauncher-diagnostic-*.txt; do
+              gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
+                -F body="@${diagnostic}" || true
+            done
             exit "$status"
           fi
           cat "$RUNNER_TEMP/minimalauncher-build.log"
