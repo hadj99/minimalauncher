@@ -84,7 +84,22 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build release APK
-        run: cargo apk2 build --release --target aarch64-linux-android --lib
+        run: |
+          set +e
+          cargo apk2 build --release --target aarch64-linux-android --lib \
+            > "$RUNNER_TEMP/minimalauncher-build.log" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            {
+              echo '## Rust/Android build diagnostics'
+              echo '```text'
+              cat "$RUNNER_TEMP/minimalauncher-build.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+          cat "$RUNNER_TEMP/minimalauncher-build.log"
 
       - name: Collect and verify APK
         run: |
