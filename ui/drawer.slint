@@ -1,0 +1,259 @@
+import { AppEntry } from "models.slint";
+import { AppTile, IconButton } from "widgets.slint";
+
+export component AppDrawer inherits Rectangle {
+    in property <[AppEntry]> apps: [];
+    in property <[AppEntry]> recent-apps: [];
+    in-out property <string> search-query: "";
+    in property <string> slot-0-label: "Google";
+    in property <string> slot-1-label: "Play Store";
+    in property <string> slot-2-label: "Browser";
+    in property <int> slot-0-kind: 1;
+    in property <int> slot-1-kind: 1;
+    in property <int> slot-2-kind: 1;
+    in property <image> slot-0-icon: @image-url("assets/icons/search.svg");
+    in property <image> slot-1-icon: @image-url("assets/icons/download.svg");
+    in property <image> slot-2-icon: @image-url("assets/icons/location.svg");
+    in property <color> accent: #ff453a;
+
+    callback open-app(string);
+    callback toggle-favorite(string);
+    callback run-action(int, string);
+    callback search-changed(string);
+    callback close();
+
+    background: #050505;
+
+    function action-icon(label: string) -> image {
+        if (label == "Google") { return @image-url("assets/icons/search.svg"); }
+        if (label == "Play Store") { return @image-url("assets/icons/download.svg"); }
+        if (label == "Browser") { return @image-url("assets/icons/apps.svg"); }
+        if (label == "YouTube") { return @image-url("assets/icons/play.svg"); }
+        if (label == "Maps") { return @image-url("assets/icons/location.svg"); }
+        if (label == "Clock") { return @image-url("assets/icons/schedule.svg"); }
+        if (label == "Settings") { return @image-url("assets/icons/settings.svg"); }
+        return @image-url("assets/icons/apps.svg");
+    }
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            height: 44px;
+
+            Text {
+                text: "APPS / SEARCH";
+                color: white;
+                font-size: 18px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            IconButton {
+                icon: @image-url("assets/icons/close.svg");
+                accent: root.accent;
+                clicked => { root.close(); }
+                horizontal-stretch: 0;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            height: 62px;
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 62px;
+                background: #151515;
+                border-width: 1px;
+                border-color: #303030;
+                border-radius: 14px;
+
+                Image {
+                    source: root.slot-0-kind == 0 ? root.slot-0-icon : action-icon(root.slot-0-label);
+                    colorize: root.accent;
+                    width: 19px;
+                    height: 19px;
+                    x: 12px;
+                    y: 12px;
+                    image-fit: contain;
+                }
+                Text {
+                    text: root.slot-0-label;
+                    color: white;
+                    font-size: 11px;
+                    x: 38px;
+                    y: 15px;
+                    width: parent.width - 46px;
+                }
+                Text {
+                    text: root.slot-0-kind == 0 ? "APP" : "QUICK ACTION";
+                    color: #6f6f6f;
+                    font-size: 8px;
+                    letter-spacing: 1px;
+                    x: 12px;
+                    y: 39px;
+                }
+                TouchArea { clicked => { root.run-action(0, root.search-query); } }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 62px;
+                background: #151515;
+                border-width: 1px;
+                border-color: #303030;
+                border-radius: 14px;
+
+                Image {
+                    source: root.slot-1-kind == 0 ? root.slot-1-icon : action-icon(root.slot-1-label);
+                    colorize: root.accent;
+                    width: 19px;
+                    height: 19px;
+                    x: 12px;
+                    y: 12px;
+                    image-fit: contain;
+                }
+                Text {
+                    text: root.slot-1-label;
+                    color: white;
+                    font-size: 11px;
+                    x: 38px;
+                    y: 15px;
+                    width: parent.width - 46px;
+                }
+                Text {
+                    text: root.slot-1-kind == 0 ? "APP" : "QUICK ACTION";
+                    color: #6f6f6f;
+                    font-size: 8px;
+                    letter-spacing: 1px;
+                    x: 12px;
+                    y: 39px;
+                }
+                TouchArea { clicked => { root.run-action(1, root.search-query); } }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 62px;
+                background: #151515;
+                border-width: 1px;
+                border-color: #303030;
+                border-radius: 14px;
+
+                Image {
+                    source: root.slot-2-kind == 0 ? root.slot-2-icon : action-icon(root.slot-2-label);
+                    colorize: root.accent;
+                    width: 19px;
+                    height: 19px;
+                    x: 12px;
+                    y: 12px;
+                    image-fit: contain;
+                }
+                Text {
+                    text: root.slot-2-label;
+                    color: white;
+                    font-size: 11px;
+                    x: 38px;
+                    y: 15px;
+                    width: parent.width - 46px;
+                }
+                Text {
+                    text: root.slot-2-kind == 0 ? "APP" : "QUICK ACTION";
+                    color: #6f6f6f;
+                    font-size: 8px;
+                    letter-spacing: 1px;
+                    x: 12px;
+                    y: 39px;
+                }
+                TouchArea { clicked => { root.run-action(2, root.search-query); } }
+            }
+        }
+
+        Rectangle {
+            height: 50px;
+            background: #151515;
+            border-width: 1px;
+            border-color: #383838;
+            border-radius: 15px;
+
+            Image {
+                source: @image-url("assets/icons/search.svg");
+                colorize: #888888;
+                width: 20px;
+                height: 20px;
+                x: 14px;
+                y: 15px;
+                image-fit: contain;
+            }
+
+            TextInput {
+                text <=> root.search-query;
+                color: white;
+                font-size: 15px;
+                x: 45px;
+                y: 13px;
+                width: parent.width - 60px;
+                height: 26px;
+                single-line: true;
+                edited => { root.search-changed(root.search-query); }
+                accepted => { root.run-action(0, root.search-query); }
+            }
+
+            Text {
+                text: root.search-query == "" ? "Search apps, people, or the web…" : "";
+                color: #6f6f6f;
+                font-size: 14px;
+                x: 45px;
+                y: 15px;
+                width: parent.width - 60px;
+            }
+        }
+
+        Text {
+            text: "RECENT";
+            color: #777777;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        HorizontalLayout {
+            spacing: 4px;
+            height: 100px;
+
+            for app in root.recent-apps : AppTile {
+                app: app;
+                accent: root.accent;
+                open(package) => { root.open-app(package); }
+                favorite(package) => { root.toggle-favorite(package); }
+            }
+        }
+
+        Text {
+            text: "ALL APPS";
+            color: #777777;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+            content-height: max(100px, Math.ceil(root.apps.length / 4) * 104px);
+
+            GridLayout {
+                width: parent.width;
+                spacing: 4px;
+
+                for app[index] in root.apps : AppTile {
+                    col: Math.mod(index, 4);
+                    row: index / 4;
+                    app: app;
+                    accent: root.accent;
+                    open(package) => { root.open-app(package); }
+                    favorite(package) => { root.toggle-favorite(package); }
+                }
+            }
+        }
+    }
+}

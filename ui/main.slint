@@ -1,0 +1,315 @@
+import "../fonts/ZenDots-Regular.ttf";
+import "../fonts/SpaceGrotesk-Light.ttf";
+import "../fonts/SpaceGrotesk-Regular.ttf";
+import "../fonts/SpaceGrotesk-Medium.ttf";
+import "../fonts/SpaceGrotesk-Bold.ttf";
+
+import { AppEntry, HabitEntry } from "models.slint";
+import { HomePage } from "home.slint";
+import { LeftPage } from "left.slint";
+import { RightPage } from "right.slint";
+import { AppDrawer } from "drawer.slint";
+import { SettingsPage } from "settings.slint";
+
+export component MiniLauncher inherits Window {
+    width: 420px;
+    height: 860px;
+    default-font-family: "Space Grotesk";
+    default-font-size: 14px;
+    background: black;
+
+    in-out property <int> page-index: 1;
+    in-out property <bool> drawer-open: false;
+    in-out property <bool> settings-open: false;
+
+    in-out property <string> clock-text: "--:--";
+    in-out property <string> date-text: "";
+    in-out property <string> weekday-text: "";
+    in-out property <string> battery-text: "--%";
+    in-out property <string> weather-text: "--°";
+    in-out property <string> weather-location: "Weather";
+    in-out property <string> weather-condition: "Loading";
+    in-out property <string> habit-label: "0%";
+    in-out property <string> status-text: "";
+
+    in-out property <float> habit-progress: 0.0;
+    in-out property <float> day-progress: 0.0;
+    in-out property <color> accent-color: #ff453a;
+    in-out property <color> day-color: white;
+    in-out property <string> day-color-hex: "#ffffff";
+    in-out property <float> day-thickness: 4.0;
+    in-out property <bool> show-day-progress: true;
+    in-out property <string> day-start-label: "05:00";
+    in-out property <string> day-end-label: "22:00";
+
+    in-out property <[AppEntry]> apps: [];
+    in-out property <[AppEntry]> recent-apps: [];
+    in-out property <[AppEntry]> favorite-apps: [];
+    in-out property <[HabitEntry]> habits: [];
+
+    in-out property <bool> wifi-on: false;
+    in-out property <bool> bluetooth-on: false;
+    in-out property <bool> dnd-on: false;
+    in-out property <bool> flashlight-on: false;
+    in-out property <bool> hotspot-on: false;
+    in-out property <bool> location-on: false;
+    in-out property <bool> focus-on: false;
+
+    in-out property <string> slot-0-label: "Google";
+    in-out property <string> slot-1-label: "Play Store";
+    in-out property <string> slot-2-label: "Browser";
+    in-out property <int> slot-0-kind: 1;
+    in-out property <int> slot-1-kind: 1;
+    in-out property <int> slot-2-kind: 1;
+    in-out property <image> slot-0-icon: @image-url("assets/icons/search.svg");
+    in-out property <image> slot-1-icon: @image-url("assets/icons/download.svg");
+    in-out property <image> slot-2-icon: @image-url("assets/icons/location.svg");
+
+    in-out property <float> accent-red: 255.0;
+    in-out property <float> accent-green: 69.0;
+    in-out property <float> accent-blue: 58.0;
+    in-out property <string> custom-color: "#ff453a";
+    in-out property <string> new-habit-name: "";
+    in-out property <string> search-query: "";
+
+    callback open-app(string);
+    callback toggle-favorite(string);
+    callback quick-toggled(string);
+    callback focus-toggled();
+    callback add-habit(string);
+    callback toggle-habit(string, int);
+    callback delete-habit(string);
+    callback run-action(int, string);
+    callback search-changed(string);
+    callback set-accent(color);
+    callback apply-hex(string);
+    callback apply-rgb();
+    callback toggle-day-progress();
+    callback adjust-day-start(int);
+    callback adjust-day-end(int);
+    callback set-day-color(color);
+    callback apply-day-hex(string);
+    callback set-day-thickness(float);
+    callback cycle-slot(int, int);
+    callback set-slot-kind(int, int);
+    callback open-wallpaper();
+    callback change-launcher();
+    callback open-app-settings();
+    callback open-system-settings();
+    callback expand-notifications();
+
+    Flickable {
+        content-width: root.width * 3;
+        content-height: root.height;
+        content-x: -root.page-index * root.width;
+        interactive: !root.drawer-open && !root.settings-open;
+        flicked => {
+            root.page-index = round(clamp(-self.content-x / root.width, 0.0, 2.0));
+        }
+
+        LeftPage {
+            x: 0px;
+            width: root.width;
+            height: root.height;
+            accent: root.accent-color;
+            weather-text: root.weather-text;
+            weather-location: root.weather-location;
+            weather-condition: root.weather-condition;
+            wifi-on: root.wifi-on;
+            bluetooth-on: root.bluetooth-on;
+            dnd-on: root.dnd-on;
+            flashlight-on: root.flashlight-on;
+            hotspot-on: root.hotspot-on;
+            location-on: root.location-on;
+            focus-on: root.focus-on;
+            quick-toggled(name) => { root.quick-toggled(name); }
+            focus-toggled => { root.focus-toggled(); }
+            open-wallpaper => { root.open-wallpaper(); }
+            change-launcher => { root.change-launcher(); }
+            open-settings => { root.settings-open = true; }
+            open-app-settings => { root.open-app-settings(); }
+            open-system-settings => { root.open-system-settings(); }
+        }
+
+        HomePage {
+            x: root.width;
+            width: root.width;
+            height: root.height;
+            clock-text: root.clock-text;
+            date-text: root.date-text;
+            weekday-text: root.weekday-text;
+            battery-text: root.battery-text;
+            weather-text: root.weather-text;
+            weather-location: root.weather-location;
+            habit-label: root.habit-label;
+            habit-progress: root.habit-progress;
+            day-progress: root.day-progress;
+            accent: root.accent-color;
+            day-color: root.day-color;
+            day-thickness: root.day-thickness;
+            show-day-progress: root.show-day-progress;
+            day-start-label: root.day-start-label;
+            day-end-label: root.day-end-label;
+            favorite-apps: root.favorite-apps;
+            open-app(package) => { root.open-app(package); }
+            toggle-favorite(package) => { root.toggle-favorite(package); }
+            open-drawer => { root.drawer-open = true; }
+        }
+
+        RightPage {
+            x: root.width * 2;
+            width: root.width;
+            height: root.height;
+            habits: root.habits;
+            accent: root.accent-color;
+            new-habit-name <=> root.new-habit-name;
+            add-habit(name) => { root.add-habit(name); }
+            toggle-habit(id, day) => { root.toggle-habit(id, day); }
+            delete-habit(id) => { root.delete-habit(id); }
+        }
+    }
+
+    if (!root.drawer-open && !root.settings-open) : Rectangle {
+        width: root.width;
+        height: 22px;
+        background: transparent;
+
+        Text {
+            text: "NOTIFICATIONS";
+            color: #4f4f4f;
+            font-size: 8px;
+            letter-spacing: 1.5px;
+            horizontal-alignment: center;
+            width: parent.width;
+            y: 5px;
+        }
+
+        SwipeGestureHandler {
+            width: parent.width;
+            height: parent.height;
+            handle-swipe-down: true;
+            swiped => {
+                if (self.current-position.y - self.pressed-position.y > 45px) {
+                    root.expand-notifications();
+                }
+            }
+            TouchArea {
+                clicked => { root.expand-notifications(); }
+            }
+        }
+    }
+
+    if (!root.drawer-open && !root.settings-open) : Rectangle {
+        width: root.width;
+        height: 24px;
+        y: root.height - 24px;
+        background: transparent;
+
+        Text {
+            text: "SWIPE UP  /  APPS";
+            color: #4f4f4f;
+            font-size: 8px;
+            letter-spacing: 1.5px;
+            horizontal-alignment: center;
+            width: parent.width;
+            y: 7px;
+        }
+
+        SwipeGestureHandler {
+            width: parent.width;
+            height: parent.height;
+            handle-swipe-up: true;
+            swiped => {
+                if (self.pressed-position.y - self.current-position.y > 45px) {
+                    root.drawer-open = true;
+                }
+            }
+            TouchArea {
+                clicked => { root.drawer-open = true; }
+            }
+        }
+    }
+
+    if (root.drawer-open) : AppDrawer {
+        width: root.width;
+        height: root.height;
+        apps: root.apps;
+        recent-apps: root.recent-apps;
+        search-query <=> root.search-query;
+        slot-0-label: root.slot-0-label;
+        slot-1-label: root.slot-1-label;
+        slot-2-label: root.slot-2-label;
+        slot-0-kind: root.slot-0-kind;
+        slot-1-kind: root.slot-1-kind;
+        slot-2-kind: root.slot-2-kind;
+        slot-0-icon: root.slot-0-icon;
+        slot-1-icon: root.slot-1-icon;
+        slot-2-icon: root.slot-2-icon;
+        accent: root.accent-color;
+        open-app(package) => { root.open-app(package); }
+        toggle-favorite(package) => { root.toggle-favorite(package); }
+        run-action(slot, query) => { root.run-action(slot, query); }
+        search-changed(query) => { root.search-changed(query); }
+        close => { root.drawer-open = false; }
+    }
+
+    if (root.settings-open) : SettingsPage {
+        width: root.width;
+        height: root.height;
+        accent: root.accent-color;
+        preview-color: root.accent-color;
+        red <=> root.accent-red;
+        green <=> root.accent-green;
+        blue <=> root.accent-blue;
+        hex-color <=> root.custom-color;
+        show-day-progress <=> root.show-day-progress;
+        day-start-label <=> root.day-start-label;
+        day-end-label <=> root.day-end-label;
+        day-thickness <=> root.day-thickness;
+        day-color-hex <=> root.day-color-hex;
+        slot-0-label: root.slot-0-label;
+        slot-1-label: root.slot-1-label;
+        slot-2-label: root.slot-2-label;
+        slot-0-kind: root.slot-0-kind;
+        slot-1-kind: root.slot-1-kind;
+        slot-2-kind: root.slot-2-kind;
+        close => { root.settings-open = false; }
+        set-accent(color) => { root.set-accent(color); }
+        apply-hex(hex) => { root.apply-hex(hex); }
+        apply-rgb => { root.apply-rgb(); }
+        toggle-day-progress => { root.toggle-day-progress(); }
+        adjust-day-start(delta) => { root.adjust-day-start(delta); }
+        adjust-day-end(delta) => { root.adjust-day-end(delta); }
+        set-day-color(color) => { root.set-day-color(color); }
+        apply-day-hex(hex) => { root.apply-day-hex(hex); }
+        set-day-thickness(value) => { root.set-day-thickness(value); }
+        cycle-slot(slot, direction) => { root.cycle-slot(slot, direction); }
+        set-slot-kind(slot, kind) => { root.set-slot-kind(slot, kind); }
+        open-wallpaper => { root.open-wallpaper(); }
+        change-launcher => { root.change-launcher(); }
+        open-app-settings => { root.open-app-settings(); }
+        open-system-settings => { root.open-system-settings(); }
+        expand-notifications => { root.expand-notifications(); }
+    }
+
+    if (!root.drawer-open && !root.settings-open && root.status-text != "") : Rectangle {
+        width: root.width - 40px;
+        height: 38px;
+        x: 20px;
+        y: root.height - 72px;
+        background: #202020;
+        border-width: 1px;
+        border-color: root.accent-color;
+        border-radius: 12px;
+
+        Text {
+            text: root.status-text;
+            color: white;
+            font-size: 11px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+            height: 38px;
+        }
+    }
+}

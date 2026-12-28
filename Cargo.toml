@@ -1,0 +1,105 @@
+[package]
+name = "minimalauncher"
+version = "3.0.0"
+edition = "2021"
+rust-version = "1.95"
+description = "A minimal, Nothing-inspired Android launcher written in Rust and Slint"
+license = "MIT"
+build = "build.rs"
+publish = false
+
+[lib]
+name = "minimalauncher"
+crate-type = ["rlib", "cdylib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "minimalauncher"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4.41", default-features = false, features = ["clock", "std"] }
+jni = "0.22.4"
+log = "0.4.27"
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.140"
+slint = { version = "=1.19.1", features = ["backend-android-activity-06"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.15.1"
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[package.metadata.android]
+package = "com.manbir.minimalauncher"
+kotlin_sources = "kotlin"
+assets = "rust-assets"
+resources = "android-res"
+build_targets = ["aarch64-linux-android"]
+use_aapt2 = true
+apk_name = "minimalauncher"
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 36
+
+[package.metadata.android.application]
+label = "Mini Launcher"
+icon = "@mipmap/ic_launcher"
+theme = "@android:style/Theme.Material.NoActionBar"
+allow_backup = false
+
+[[package.metadata.android.application.activity]]
+name = ".MainActivity"
+launch_mode = "singleTop"
+exported = true
+config_changes = "orientation|keyboardHidden|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+window_soft_input_mode = "adjustResize"
+
+[[package.metadata.android.application.activity.meta_data]]
+name = "android.app.lib_name"
+value = "minimalauncher"
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER", "android.intent.category.HOME", "android.intent.category.DEFAULT"]
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_NETWORK_STATE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.BLUETOOTH"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.BLUETOOTH_ADMIN"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.BLUETOOTH_CONNECT"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.CAMERA"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_FINE_LOCATION"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_COARSE_LOCATION"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.QUERY_ALL_PACKAGES"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.EXPAND_STATUS_BAR"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_NOTIFICATION_POLICY"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.PACKAGE_USAGE_STATS"
+
+[[package.metadata.android.uses_permission]]
+name = "com.android.alarm.permission.SET_ALARM"

@@ -1,0 +1,364 @@
+import { Slider } from "std-widgets.slint";
+import { IconButton, ToggleRow } from "widgets.slint";
+
+component SlotEditor inherits Rectangle {
+    in property <int> slot: 0;
+    in property <string> title: "Action";
+    in property <string> value: "Google";
+    in property <int> kind: 1;
+    callback cycle(int, int);
+    callback kind-changed(int, int);
+
+    height: 82px;
+    background: #111111;
+    border-width: 1px;
+    border-color: #292929;
+    border-radius: 14px;
+
+    Text {
+        text: root.title;
+        color: #777777;
+        font-size: 10px;
+        letter-spacing: 1px;
+        x: 14px;
+        y: 12px;
+    }
+
+    Text {
+        text: root.value;
+        color: white;
+        font-size: 14px;
+        x: 14px;
+        y: 32px;
+        width: parent.width - 110px;
+    }
+
+    Text {
+        text: root.kind == 0 ? "APP" : "QUICK ACTION";
+        color: root.kind == 0 ? white : #a0a0a0;
+        font-size: 9px;
+        x: 14px;
+        y: 57px;
+    }
+
+    TouchArea {
+        x: 14px;
+        y: 53px;
+        width: 100px;
+        height: 25px;
+        clicked => { root.kind-changed(root.slot, root.kind == 0 ? 1 : 0); }
+    }
+
+    Rectangle {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #202020;
+        x: parent.width - 78px;
+        y: 26px;
+        Text { text: "‹"; color: white; font-size: 22px; width: 30px; height: 30px; horizontal-alignment: center; vertical-alignment: center; }
+        TouchArea { clicked => { root.cycle(root.slot, -1); } }
+    }
+
+    Rectangle {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #202020;
+        x: parent.width - 42px;
+        y: 26px;
+        Text { text: "›"; color: white; font-size: 22px; width: 30px; height: 30px; horizontal-alignment: center; vertical-alignment: center; }
+        TouchArea { clicked => { root.cycle(root.slot, 1); } }
+    }
+}
+
+export component SettingsPage inherits Rectangle {
+    in property <color> accent: #ff453a;
+    in property <color> preview-color: #ff453a;
+    in property <string> version-text: "3.0.0";
+    in-out property <float> red: 255.0;
+    in-out property <float> green: 69.0;
+    in-out property <float> blue: 58.0;
+    in-out property <string> hex-color: "#ff453a";
+    in-out property <bool> show-day-progress: true;
+    in-out property <string> day-start-label: "05:00";
+    in-out property <string> day-end-label: "22:00";
+    in-out property <string> day-color-hex: "#ffffff";
+    in-out property <float> day-thickness: 4.0;
+    in property <string> slot-0-label: "Google";
+    in property <string> slot-1-label: "Play Store";
+    in property <string> slot-2-label: "Browser";
+    in property <int> slot-0-kind: 1;
+    in property <int> slot-1-kind: 1;
+    in property <int> slot-2-kind: 1;
+
+    callback close();
+    callback set-accent(color);
+    callback apply-hex(string);
+    callback apply-rgb();
+    callback toggle-day-progress();
+    callback adjust-day-start(int);
+    callback adjust-day-end(int);
+    callback set-day-color(color);
+    callback apply-day-hex(string);
+    callback set-day-thickness(float);
+    callback cycle-slot(int, int);
+    callback set-slot-kind(int, int);
+    callback open-wallpaper();
+    callback change-launcher();
+    callback open-app-settings();
+    callback open-system-settings();
+    callback expand-notifications();
+
+    background: black;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            height: 44px;
+            Text {
+                text: "SETTINGS";
+                color: white;
+                font-size: 20px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+            IconButton {
+                icon: @image-url("assets/icons/close.svg");
+                accent: root.accent;
+                clicked => { root.close(); }
+            }
+        }
+
+        Flickable {
+            content-height: settings-layout.preferred-height;
+
+            settings-layout := VerticalLayout {
+                width: parent.width;
+                spacing: 12px;
+
+                Text { text: "ACCENT / NOTHING RED BY DEFAULT"; color: #777777; font-size: 10px; letter-spacing: 1.2px; }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    height: 42px;
+
+                    for swatch[index] in [#ff453a, #0a84ff, #30d158, #ff9f0a, #bf5af2] : Rectangle {
+                        width: 42px;
+                        height: 42px;
+                        border-radius: 21px;
+                        background: swatch;
+                        border-width: 2px;
+                        border-color: root.preview-color == swatch ? white : #222222;
+                        TouchArea { clicked => { root.set-accent(swatch); } }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 42px;
+                        border-radius: 12px;
+                        background: root.preview-color;
+                        border-width: 1px;
+                        border-color: #444444;
+                    }
+                }
+
+                Rectangle {
+                    height: 190px;
+                    background: #111111;
+                    border-width: 1px;
+                    border-color: #292929;
+                    border-radius: 16px;
+
+                    Text { text: "CUSTOM COLOR PICKER  /  RGB + HEX"; color: #a0a0a0; font-size: 10px; letter-spacing: 1px; x: 14px; y: 12px; }
+
+                    Text { text: "RED"; color: #777777; font-size: 10px; x: 14px; y: 39px; }
+                    Slider {
+                        minimum: 0;
+                        maximum: 255;
+                        step: 1;
+                        value <=> root.red;
+                        x: 58px;
+                        y: 32px;
+                        width: parent.width - 90px;
+                        height: 26px;
+                        changed(value) => { root.apply-rgb(); }
+                    }
+                    Text { text: "GREEN"; color: #777777; font-size: 10px; x: 14px; y: 75px; }
+                    Slider {
+                        minimum: 0;
+                        maximum: 255;
+                        step: 1;
+                        value <=> root.green;
+                        x: 58px;
+                        y: 68px;
+                        width: parent.width - 90px;
+                        height: 26px;
+                        changed(value) => { root.apply-rgb(); }
+                    }
+                    Text { text: "BLUE"; color: #777777; font-size: 10px; x: 14px; y: 111px; }
+                    Slider {
+                        minimum: 0;
+                        maximum: 255;
+                        step: 1;
+                        value <=> root.blue;
+                        x: 58px;
+                        y: 104px;
+                        width: parent.width - 90px;
+                        height: 26px;
+                        changed(value) => { root.apply-rgb(); }
+                    }
+
+                    Text { text: "HEX"; color: #777777; font-size: 10px; x: 14px; y: 151px; }
+                    Rectangle {
+                        x: 58px;
+                        y: 140px;
+                        width: parent.width - 160px;
+                        height: 34px;
+                        background: #1d1d1d;
+                        border-width: 1px;
+                        border-color: #383838;
+                        border-radius: 8px;
+                        TextInput {
+                            text <=> root.hex-color;
+                            color: white;
+                            font-size: 14px;
+                            x: 10px;
+                            y: 8px;
+                            width: parent.width - 20px;
+                            accepted => { root.apply-hex(root.hex-color); }
+                        }
+                    }
+                    Text { text: "APPLY"; color: root.accent; font-size: 10px; x: parent.width - 88px; y: 151px; }
+                    TouchArea { x: parent.width - 96px; y: 140px; width: 82px; height: 34px; clicked => { root.apply-hex(root.hex-color); } }
+                }
+
+                Text { text: "DAY PROGRESS"; color: #777777; font-size: 10px; letter-spacing: 1.2px; }
+
+                ToggleRow {
+                    title: "Show day-progress bar";
+                    subtitle: "Sunrise to sunset under the clock";
+                    icon: @image-url("assets/icons/sun.svg");
+                    on: root.show-day-progress;
+                    accent: root.accent;
+                    toggled => { root.toggle-day-progress(); }
+                }
+
+                Rectangle {
+                    height: 76px;
+                    background: #111111;
+                    border-width: 1px;
+                    border-color: #292929;
+                    border-radius: 14px;
+
+                    Text { text: "DAY START"; color: #777777; font-size: 10px; x: 14px; y: 12px; }
+                    Text { text: root.day-start-label; color: white; font-family: "Zen Dots"; font-size: 22px; x: 14px; y: 32px; }
+                    Text { text: "−"; color: white; font-size: 24px; x: parent.width - 92px; y: 22px; }
+                    TouchArea { x: parent.width - 100px; y: 12px; width: 38px; height: 50px; clicked => { root.adjust-day-start(-15); } }
+                    Text { text: "+"; color: white; font-size: 24px; x: parent.width - 48px; y: 22px; }
+                    TouchArea { x: parent.width - 56px; y: 12px; width: 42px; height: 50px; clicked => { root.adjust-day-start(15); } }
+                }
+
+                Rectangle {
+                    height: 76px;
+                    background: #111111;
+                    border-width: 1px;
+                    border-color: #292929;
+                    border-radius: 14px;
+
+                    Text { text: "DAY END"; color: #777777; font-size: 10px; x: 14px; y: 12px; }
+                    Text { text: root.day-end-label; color: white; font-family: "Zen Dots"; font-size: 22px; x: 14px; y: 32px; }
+                    Text { text: "−"; color: white; font-size: 24px; x: parent.width - 92px; y: 22px; }
+                    TouchArea { x: parent.width - 100px; y: 12px; width: 38px; height: 50px; clicked => { root.adjust-day-end(-15); } }
+                    Text { text: "+"; color: white; font-size: 24px; x: parent.width - 48px; y: 22px; }
+                    TouchArea { x: parent.width - 56px; y: 12px; width: 42px; height: 50px; clicked => { root.adjust-day-end(15); } }
+                }
+
+                Text { text: "BAR COLOR"; color: #777777; font-size: 10px; letter-spacing: 1px; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    height: 34px;
+                    for day-color[index] in [#ffffff, #a0a0a0, #ff453a] : Rectangle {
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 17px;
+                        background: day-color;
+                        TouchArea { clicked => { root.set-day-color(day-color); } }
+                    }
+                }
+
+                Rectangle {
+                    height: 48px;
+                    background: #111111;
+                    border-width: 1px;
+                    border-color: #292929;
+                    border-radius: 12px;
+
+                    Text { text: "HEX"; color: #777777; font-size: 10px; x: 14px; y: 17px; }
+                    TextInput {
+                        text <=> root.day-color-hex;
+                        color: white;
+                        font-size: 14px;
+                        x: 58px;
+                        y: 11px;
+                        width: parent.width - 140px;
+                        height: 26px;
+                        single-line: true;
+                        accepted => { root.apply-day-hex(root.day-color-hex); }
+                    }
+                    Text { text: "APPLY"; color: root.accent; font-size: 10px; x: parent.width - 70px; y: 17px; }
+                    TouchArea { x: parent.width - 78px; y: 7px; width: 70px; height: 34px; clicked => { root.apply-day-hex(root.day-color-hex); } }
+                }
+
+                Text { text: "THICKNESS"; color: #777777; font-size: 10px; letter-spacing: 1px; }
+                Slider {
+                    minimum: 2;
+                    maximum: 12;
+                    step: 1;
+                    value <=> root.day-thickness;
+                    height: 28px;
+                    changed(value) => { root.set-day-thickness(value); }
+                }
+
+                Text { text: "DRAWER / THREE ACTION SLOTS"; color: #777777; font-size: 10px; letter-spacing: 1.2px; }
+
+                SlotEditor {
+                    slot: 0;
+                    title: "SLOT 01";
+                    value: root.slot-0-label;
+                    kind: root.slot-0-kind;
+                    cycle(slot, direction) => { root.cycle-slot(slot, direction); }
+                    kind-changed(slot, kind) => { root.set-slot-kind(slot, kind); }
+                }
+                SlotEditor {
+                    slot: 1;
+                    title: "SLOT 02";
+                    value: root.slot-1-label;
+                    kind: root.slot-1-kind;
+                    cycle(slot, direction) => { root.cycle-slot(slot, direction); }
+                    kind-changed(slot, kind) => { root.set-slot-kind(slot, kind); }
+                }
+                SlotEditor {
+                    slot: 2;
+                    title: "SLOT 03";
+                    value: root.slot-2-label;
+                    kind: root.slot-2-kind;
+                    cycle(slot, direction) => { root.cycle-slot(slot, direction); }
+                    kind-changed(slot, kind) => { root.set-slot-kind(slot, kind); }
+                }
+
+                Text { text: "SYSTEM"; color: #777777; font-size: 10px; letter-spacing: 1.2px; }
+
+                ToggleRow { title: "Wallpaper"; subtitle: "Set the bundled monochrome wallpaper"; icon: @image-url("assets/icons/wallpaper.svg"); accent: root.accent; toggled => { root.open-wallpaper(); } }
+                ToggleRow { title: "Choose launcher"; subtitle: "Open Android home settings"; icon: @image-url("assets/icons/rocket.svg"); accent: root.accent; toggled => { root.change-launcher(); } }
+                ToggleRow { title: "App settings"; subtitle: "Open this launcher's details"; icon: @image-url("assets/icons/apps.svg"); accent: root.accent; toggled => { root.open-app-settings(); } }
+                ToggleRow { title: "System settings"; subtitle: "Open Android settings"; icon: @image-url("assets/icons/tune.svg"); accent: root.accent; toggled => { root.open-system-settings(); } }
+                ToggleRow { title: "Notifications"; subtitle: "Expand the notification shade"; icon: @image-url("assets/icons/dnd.svg"); accent: root.accent; toggled => { root.expand-notifications(); } }
+
+                Text { text: "MINI LAUNCHER  /  " + root.version-text; color: #5f5f5f; font-size: 10px; horizontal-alignment: center; }
+            }
+        }
+    }
+}

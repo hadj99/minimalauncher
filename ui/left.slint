@@ -1,0 +1,199 @@
+import { IconButton, QuickToggle, ToggleRow } from "widgets.slint";
+
+export component LeftPage inherits Rectangle {
+    in property <color> accent: #ff453a;
+    in property <string> weather-text: "--°";
+    in property <string> weather-location: "Weather";
+    in property <string> weather-condition: "Loading";
+    in property <bool> wifi-on: false;
+    in property <bool> bluetooth-on: false;
+    in property <bool> dnd-on: false;
+    in property <bool> flashlight-on: false;
+    in property <bool> hotspot-on: false;
+    in property <bool> location-on: false;
+    in property <bool> focus-on: false;
+
+    callback quick-toggled(string);
+    callback focus-toggled();
+    callback open-wallpaper();
+    callback change-launcher();
+    callback open-settings();
+    callback open-app-settings();
+    callback open-system-settings();
+
+    background: black;
+
+    VerticalLayout {
+        padding: 22px;
+        spacing: 14px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            height: 44px;
+
+            IconButton {
+                icon: @image-url("assets/icons/wallpaper.svg");
+                accent: root.accent;
+                clicked => { root.open-wallpaper(); }
+            }
+            IconButton {
+                icon: @image-url("assets/icons/rocket.svg");
+                accent: root.accent;
+                clicked => { root.change-launcher(); }
+            }
+            IconButton {
+                icon: @image-url("assets/icons/settings.svg");
+                accent: root.accent;
+                clicked => { root.open-settings(); }
+            }
+            IconButton {
+                icon: @image-url("assets/icons/apps.svg");
+                accent: root.accent;
+                clicked => { root.open-app-settings(); }
+            }
+            IconButton {
+                icon: @image-url("assets/icons/tune.svg");
+                accent: root.accent;
+                clicked => { root.open-system-settings(); }
+            }
+        }
+
+        Text {
+            text: "QUICK / STATUS";
+            color: #777777;
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        Rectangle {
+            height: 112px;
+            background: #111111;
+            border-width: 1px;
+            border-color: #272727;
+            border-radius: 18px;
+
+            Image {
+                source: @image-url("assets/icons/sun.svg");
+                colorize: root.accent;
+                width: 28px;
+                height: 28px;
+                x: 18px;
+                y: 18px;
+                image-fit: contain;
+            }
+
+            Text {
+                text: root.weather-location;
+                color: #a0a0a0;
+                font-size: 12px;
+                x: 58px;
+                y: 18px;
+                width: parent.width - 160px;
+            }
+
+            Text {
+                text: root.weather-condition;
+                color: #777777;
+                font-size: 11px;
+                x: 58px;
+                y: 39px;
+                width: parent.width - 160px;
+            }
+
+            Text {
+                text: root.weather-text;
+                color: white;
+                font-family: "Zen Dots";
+                font-size: 34px;
+                horizontal-alignment: right;
+                x: parent.width - 115px;
+                y: 23px;
+                width: 95px;
+            }
+
+            Text {
+                text: "OPEN-METEO  /  LIVE";
+                color: #5f5f5f;
+                font-size: 9px;
+                letter-spacing: 1px;
+                x: 18px;
+                y: 80px;
+            }
+        }
+
+        ToggleRow {
+            title: "Focus mode";
+            subtitle: root.focus-on ? "Do not disturb is on" : "Tap to enable focus";
+            icon: @image-url("assets/icons/moon.svg");
+            on: root.focus-on;
+            accent: root.accent;
+            toggled => { root.focus-toggled(); }
+        }
+
+        Text {
+            text: "QUICK SETTINGS";
+            color: #777777;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        GridLayout {
+            spacing: 10px;
+
+            Row {
+            QuickToggle {
+                title: "Wi-Fi";
+                subtitle: root.wifi-on ? "Connected" : "Off";
+                icon: @image-url("assets/icons/wifi.svg");
+                on: root.wifi-on;
+                accent: root.accent;
+                toggled => { root.quick-toggled("wifi"); }
+            }
+            QuickToggle {
+                title: "Bluetooth";
+                subtitle: root.bluetooth-on ? "On" : "Off";
+                icon: @image-url("assets/icons/bluetooth.svg");
+                on: root.bluetooth-on;
+                accent: root.accent;
+                toggled => { root.quick-toggled("bluetooth"); }
+            }
+            }
+            Row {
+            QuickToggle {
+                title: "Do not disturb";
+                subtitle: root.dnd-on ? "Silent" : "Allow alerts";
+                icon: @image-url("assets/icons/dnd.svg");
+                on: root.dnd-on;
+                accent: root.accent;
+                toggled => { root.quick-toggled("dnd"); }
+            }
+            QuickToggle {
+                title: "Flashlight";
+                subtitle: root.flashlight-on ? "Torch on" : "Torch off";
+                icon: @image-url("assets/icons/flashlight.svg");
+                on: root.flashlight-on;
+                accent: root.accent;
+                toggled => { root.quick-toggled("flashlight"); }
+            }
+            }
+            Row {
+            QuickToggle {
+                title: "Hotspot";
+                subtitle: root.hotspot-on ? "Sharing" : "Off";
+                icon: @image-url("assets/icons/hotspot.svg");
+                on: root.hotspot-on;
+                accent: root.accent;
+                toggled => { root.quick-toggled("hotspot"); }
+            }
+            QuickToggle {
+                title: "Location";
+                subtitle: root.location-on ? "Available" : "Off";
+                icon: @image-url("assets/icons/location.svg");
+                on: root.location-on;
+                accent: root.accent;
+                toggled => { root.quick-toggled("location"); }
+            }
+            }
+        }
+    }
+}

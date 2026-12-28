@@ -1,0 +1,392 @@
+import { AppEntry } from "models.slint";
+
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <color> accent: #ff453a;
+    in property <bool> active: false;
+    callback clicked;
+
+    width: 44px;
+    height: 44px;
+    background: root.active ? root.accent : #171717;
+    border-width: 1px;
+    border-color: root.active ? root.accent : #2d2d2d;
+    border-radius: 12px;
+
+    Image {
+        source: root.icon;
+        colorize: root.active ? black : white;
+        image-fit: contain;
+        width: 22px;
+        height: 22px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component ToggleRow inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle: "";
+    in property <image> icon;
+    in property <bool> on: false;
+    in property <color> accent: #ff453a;
+    callback toggled;
+
+    height: 66px;
+    background: #111111;
+    border-width: 1px;
+    border-color: #242424;
+    border-radius: 16px;
+
+    Image {
+        source: root.icon;
+        colorize: root.on ? root.accent : #a0a0a0;
+        image-fit: contain;
+        width: 24px;
+        height: 24px;
+        x: 16px;
+        y: 21px;
+    }
+
+    Text {
+        text: root.title;
+        color: white;
+        font-size: 15px;
+        font-weight: 500;
+        x: 52px;
+        y: 13px;
+        width: parent.width - 128px;
+    }
+
+    Text {
+        text: root.subtitle;
+        color: #858585;
+        font-size: 11px;
+        x: 52px;
+        y: 37px;
+        width: parent.width - 128px;
+    }
+
+    Rectangle {
+        width: 46px;
+        height: 26px;
+        border-radius: 13px;
+        background: root.on ? root.accent : #343434;
+        x: parent.width - 62px;
+        y: (parent.height - self.height) / 2;
+
+        Rectangle {
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: white;
+            x: root.on ? 22px : 3px;
+            y: 3px;
+        }
+    }
+
+    TouchArea {
+        clicked => { root.toggled(); }
+    }
+}
+
+export component DayProgress inherits Rectangle {
+    in property <float> progress: 0.0;
+    in property <color> bar-color: white;
+    in property <float> thickness: 4.0;
+    in property <bool> show: true;
+    in property <string> start-label: "05:00";
+    in property <string> end-label: "22:00";
+
+    visible: root.show;
+    height: 58px;
+
+    Text {
+        text: "DAY PROGRESS";
+        color: #858585;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 1.4px;
+        y: 0px;
+    }
+
+    Rectangle {
+        y: 27px;
+        width: parent.width;
+        height: root.thickness * 1px;
+        border-radius: root.thickness * 1px;
+        background: #303030;
+    }
+
+    Rectangle {
+        y: 27px;
+        width: parent.width * clamp(root.progress, 0.0, 1.0);
+        height: root.thickness * 1px;
+        border-radius: root.thickness * 1px;
+        background: root.bar-color;
+    }
+
+    Image {
+        source: @image-url("assets/icons/sun.svg");
+        colorize: root.bar-color;
+        width: 14px;
+        height: 14px;
+        x: 0px;
+        y: 42px;
+        image-fit: contain;
+    }
+
+    Text {
+        text: root.start-label;
+        color: #a0a0a0;
+        font-size: 10px;
+        x: 20px;
+        y: 42px;
+    }
+
+    Text {
+        text: root.end-label;
+        color: #a0a0a0;
+        font-size: 10px;
+        horizontal-alignment: right;
+        x: parent.width - 70px;
+        y: 42px;
+        width: 70px;
+    }
+
+    Image {
+        source: @image-url("assets/icons/moon.svg");
+        colorize: #a0a0a0;
+        width: 13px;
+        height: 13px;
+        x: parent.width - 15px;
+        y: 42px;
+        image-fit: contain;
+    }
+}
+
+export component HabitRing inherits Rectangle {
+    in property <float> progress: 0.0;
+    in property <color> accent: #ff453a;
+    in property <string> label: "0%";
+
+    width: 64px;
+    height: 64px;
+
+    property <float> end-x: 32.0 + 26.0 * cos(-90deg + root.progress * 360deg);
+    property <float> end-y: 32.0 + 26.0 * sin(-90deg + root.progress * 360deg);
+
+    Path {
+        width: 64px;
+        height: 64px;
+        fill: transparent;
+        stroke: #303030;
+        stroke-width: 5px;
+        MoveTo { x: 32.0; y: 6.0; }
+        ArcTo { radius-x: 26.0; radius-y: 26.0; x: 32.0; y: 58.0; large-arc: false; sweep: true; }
+        ArcTo { radius-x: 26.0; radius-y: 26.0; x: 32.0; y: 6.0; large-arc: false; sweep: true; }
+    }
+
+    if (root.progress > 0.001 && root.progress < 0.999) : Path {
+        width: 64px;
+        height: 64px;
+        fill: transparent;
+        stroke: root.accent;
+        stroke-width: 5px;
+        MoveTo { x: 32.0; y: 6.0; }
+        ArcTo {
+            radius-x: 26.0;
+            radius-y: 26.0;
+            x: root.end-x;
+            y: root.end-y;
+            large-arc: root.progress > 0.5;
+            sweep: true;
+        }
+    }
+
+    if (root.progress >= 0.999) : Path {
+        width: 64px;
+        height: 64px;
+        fill: transparent;
+        stroke: root.accent;
+        stroke-width: 5px;
+        MoveTo { x: 32.0; y: 6.0; }
+        ArcTo { radius-x: 26.0; radius-y: 26.0; x: 32.0; y: 58.0; large-arc: false; sweep: true; }
+        ArcTo { radius-x: 26.0; radius-y: 26.0; x: 32.0; y: 6.0; large-arc: false; sweep: true; }
+    }
+
+    Text {
+        text: root.label;
+        color: white;
+        font-family: "Zen Dots";
+        font-size: 13px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: 64px;
+        height: 64px;
+    }
+}
+
+export component AppTile inherits Rectangle {
+    in property <AppEntry> app;
+    in property <color> accent: #ff453a;
+    callback open(string);
+    callback favorite(string);
+
+    width: 76px;
+    height: 100px;
+    background: transparent;
+
+    Rectangle {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        background: #151515;
+        border-width: 1px;
+        border-color: #292929;
+        x: 11px;
+
+        Image {
+            source: root.app.icon;
+            width: 36px;
+            height: 36px;
+            x: 9px;
+            y: 9px;
+            image-fit: contain;
+        }
+    }
+
+    Text {
+        text: root.app.label;
+        color: #e8e8e8;
+        font-size: 11px;
+        horizontal-alignment: center;
+        width: 76px;
+        y: 61px;
+        height: 30px;
+        wrap: word-wrap;
+    }
+
+    Image {
+        source: @image-url("assets/icons/star.svg");
+        colorize: root.app.favorite ? root.accent : #666666;
+        width: 16px;
+        height: 16px;
+        x: 60px;
+        y: 5px;
+        image-fit: contain;
+    }
+
+    TouchArea {
+        clicked => { root.open(root.app.package-name); }
+    }
+
+    TouchArea {
+        width: 24px;
+        height: 24px;
+        x: 52px;
+        y: 0px;
+        clicked => { root.favorite(root.app.package-name); }
+    }
+}
+
+export component HabitDayCell inherits Rectangle {
+    in property <string> day-label;
+    in property <bool> completed: false;
+    in property <color> accent: #ff453a;
+    callback toggled(int);
+    in property <int> day-index: 0;
+
+    width: 32px;
+    height: 42px;
+    background: root.completed ? root.accent : #1b1b1b;
+    border-width: 1px;
+    border-color: root.completed ? root.accent : #303030;
+    border-radius: 9px;
+
+    Text {
+        text: root.day-label;
+        color: root.completed ? black : #a0a0a0;
+        font-size: 11px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: 32px;
+        height: 42px;
+    }
+
+    TouchArea {
+        clicked => { root.toggled(root.day-index); }
+    }
+}
+
+export component QuickToggle inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle: "";
+    in property <image> icon;
+    in property <bool> on: false;
+    in property <color> accent: #ff453a;
+    callback toggled;
+
+    height: 72px;
+    background: root.on ? #191919 : #111111;
+    border-width: 1px;
+    border-color: root.on ? root.accent : #242424;
+    border-radius: 16px;
+
+    Image {
+        source: root.icon;
+        colorize: root.on ? root.accent : #a0a0a0;
+        image-fit: contain;
+        width: 22px;
+        height: 22px;
+        x: 12px;
+        y: 12px;
+    }
+
+    Text {
+        text: root.title;
+        color: white;
+        font-size: 13px;
+        font-weight: 500;
+        x: 42px;
+        y: 11px;
+        width: parent.width - 54px;
+        height: 22px;
+    }
+
+    Text {
+        text: root.subtitle;
+        color: #858585;
+        font-size: 10px;
+        x: 42px;
+        y: 39px;
+        width: parent.width - 100px;
+    }
+
+    Rectangle {
+        width: 34px;
+        height: 20px;
+        border-radius: 10px;
+        background: root.on ? root.accent : #343434;
+        x: parent.width - 44px;
+        y: 39px;
+
+        Rectangle {
+            width: 14px;
+            height: 14px;
+            border-radius: 7px;
+            background: white;
+            x: root.on ? 17px : 3px;
+            y: 3px;
+        }
+    }
+
+    TouchArea {
+        clicked => { root.toggled(); }
+    }
+}

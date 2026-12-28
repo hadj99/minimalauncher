@@ -1,101 +1,61 @@
-# Minimalauncher
+# Mini Launcher
 
-A simple, minimal Android launcher designed to keep your home screen clean and your everyday essentials within easy reach. No unnecessary clutter, just the information and apps you need.
-
-## Download
-
-<a href="https://github.com/0-manbir/minimalauncher/releases/latest/download/minimalauncher.apk">
-  <img src="https://img.shields.io/badge/Download-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest Release"/>
-</a>
-&nbsp;
-<a href="https://github.com/sponsors/0-manbir">
-  <img src="https://img.shields.io/badge/Sponsor-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor me"/>
-</a>
-&nbsp;
-<a href="https://buymeacoffee.com/manbir">
-  <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"/>
-</a>
-
-<hr>
-
-![minimalauncher](https://github.com/user-attachments/assets/9d02f100-c563-45b3-a576-def4af99618e)
-
-## Roadmap
-
-Features to be added in future updates:
-- Quick access to Android Private Space.
+Mini Launcher is a minimal Android home screen written in **Rust** with a **Slint** interface. Flutter and Dart are no longer used. A small Kotlin layer is limited to Android launcher, application-list, and system APIs.
 
 ## Features
 
-### Home
+- Three swipeable screens: Quick Settings/status, home, and habit tracking.
+- Zen Dots dot-matrix clock and numeric displays with Space Grotesk for text.
+- Home clock with a configurable sunrise-to-sunset day-progress bar.
+- Black-and-white battery, weather, and daily-habit widgets below the clock.
+- Daily habits with streaks and a Monday-to-Sunday completion grid.
+- Five Nothing-style accent presets plus a custom RGB/hex color picker.
+- Quick Settings for Wi-Fi, Bluetooth, Do Not Disturb, flashlight, hotspot, and location.
+- Weather and focus mode remain available on the left screen alongside the top icons.
+- An app drawer with search and three customizable slots. Each slot can launch an installed app or run a quick action such as Google, Play Store, browser, YouTube, Maps, Clock, or Settings.
+- Persistent preferences and habits in the app's private data directory.
 
-* Top View
-  - Clock View        -> click to open alarms
-  - Date/Week/Battery -> click to open the default calendar app
-  - Day Progress      -> click to set your _day start_ and _day end_ times
+## Project layout
 
-* Events View
-  - Shows events sorted by time.
-  - Scroll down to see more than the earliest 2 events.
+- `src/` — Rust application state, persistence, weather polling, and Android entry point.
+- `ui/` — Slint screens, reusable widgets, fonts references, and icons.
+- `kotlin/` — the small Android/JNI facade and `NativeActivity` subclass.
+- `android-res/` — adaptive launcher icon resources.
+- `rust-assets/` — the bundled monochrome wallpaper.
+- `fonts/` — ZenDots and Space Grotesk font files.
 
-* Favorite Apps
-  - Go to app drawer and _star_ an app to add to favorites.
-  - Long press an app to rename, or remove it.
-  - Click on _Reorder Apps_ to change the order of apps (as they appear on the home screen).
+## Build requirements
 
-| <img src="https://github.com/user-attachments/assets/b009f6f8-ab32-4570-8155-990e4fd59920" height="400" alt="home screen"> | <img src="https://github.com/user-attachments/assets/e123fd35-3b2d-4c73-b7bd-3bb2dce3965d" height="400" alt="reorder home screen apps"> |
-|--------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+- Rust 1.95 or newer (required by Slint 1.19.1).
+- Android SDK, Android NDK, and a JDK.
+- Kotlin compiler available through `KOTLIN_HOME`.
+- [`cargo-apk2`](https://github.com/mzdk100/cargo-apk2).
+- The Rust `aarch64-linux-android` target.
 
-### Left Screen
+Set `ANDROID_HOME` (or the NDK environment variables expected by `cargo-apk2`) and install the target with `rustup target add aarch64-linux-android`.
 
-* Top Icons
-  - Change Wallpaper
-  - Change Launcher
-  - Open App Settings
-  - Open System Settings
- 
-* Weather
-  - Click on the widget to enter your OpenWeatherMap API Key. <a href="https://home.openweathermap.org/api_keys">Click here</a> to get your API key.
+### Desktop preview
 
-* Focus Mode: Hides selected apps from the launcher. You can still access them from notifications/recent apps. It only hides it from the launcher.
-* DND: toggles the system DND mode.
- 
-* App Shortcuts
-  - Click on an app holder to add a new app to the grid view.
-  - Long press an app to remove it.
+```sh
+cargo run
+```
 
+The desktop build uses demonstration app, battery, weather, and quick-setting data.
 
-| Left Screen | Focus Mode | Settings |
-|:--:|:--:|:--:|
-| <img height="400" alt="left screen" src="https://github.com/user-attachments/assets/5ef81590-c5fb-4508-8a0c-3b05f77e080b" /> | <img height="400" alt="focus mode" src="https://github.com/user-attachments/assets/039be878-e74e-4588-87bc-6a3c11c685fb" /> | <img height="400" alt="settings" src="https://github.com/user-attachments/assets/66de66d0-1ca3-4926-ae21-1025cb9148b0" /> |
+### Android APK
 
-### Right Screen - Events
+```sh
+cargo apk2 build --release --lib
+```
 
-* In the events list, click on the _red cross_ to mark a task as done.
-* Click an event to view its description.
-* The deadline is time when you would like to recieve a notification.
-  
-* Calendar View
-  - Days where events are added are highlighted. Click on a day to view all the evets scheduled for that day (if any).
-  - Long press a day to **add a new event**.
-  - Click on the month name to get back to the current month.
+The packaged APK is written below `target/release/apk/`. The manifest metadata in `Cargo.toml` defines the `com.manbir.minimalauncher` package, the `MAIN`/`HOME` launcher intent filters, permissions, assets, resources, and Kotlin sources.
 
-| Events Screen & Calendar | Add a New Event |
-|:--:|:--:|
-| <img height="400" alt="events" src="https://github.com/user-attachments/assets/074b5336-50ea-46bc-95e6-fa4fbcef9217" /> | <img height="400" alt="new event" src="https://github.com/user-attachments/assets/04b4b986-12df-47a9-8f04-8c934b196159" /> |
+## Android behavior and permissions
 
-### App Drawer
+Android restricts some quick settings for third-party launchers. Wi-Fi, Bluetooth, hotspot, location, and Do Not Disturb may open the appropriate system settings instead of changing state directly. Flashlight uses the camera torch API and requires camera permission. Weather uses Open-Meteo and the device's last known location; location permission is required when no location is available. Recent-app history uses Android Usage Stats when that access is available.
 
-* Keyboard opens automatically (on swiping up from the home screen).
-* Click the search button on the keyboard to open the search result app (the bottom-most app).
-* Type in the query, and click one of the three icons to search the query on Google, Google Play Store, or the Default Browser.
-* Click _All Apps_ to view the installed apps in a grid view.
-* Long press any app to **open the app setings**
+Preferences are stored in `preferences.json`; habits and their completion dates are stored in `habits.json`.
 
+## License
 
-| App Drawer | Search | App Icon Grid View |
-|:--:|:--:|:--:|
-| <img src="https://github.com/user-attachments/assets/3d019494-6da6-44e7-be8d-8425b11297e8" height="400" alt="app drawer search"> | <img src="https://github.com/user-attachments/assets/7686eac4-28ac-49bf-b107-dab316fc41af" height="400" alt="app drawer grid view"> | <img src="https://github.com/user-attachments/assets/9e7c2c92-c641-4d6f-8464-d5a5a3c26296" height="400" alt="app drawer grid view">
-
-## Contact
-<a href="https://github.com/0-manbir/">Contact Me</a>
+See `LICENSE`.
